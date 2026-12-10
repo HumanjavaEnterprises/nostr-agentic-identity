@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Fixes from the 2026-11-10 package review. Minor bump because of the Breaking item below.
 
 ### Breaking
+- **Node.js 22.12 or newer is required** (`engines`). Node 20 is past end of life. CI now runs on Node 22, 24 and 26.
 - **`isConformant` now validates the `npub` (SPEC §1).** It must be a lowercase bech32 `npub` with a
   valid checksum and a 32-byte payload. Placeholders (`'npub1...'`), hex keys, `nsec` strings and
   upper-case npubs are now reported as issues. Opt back into the 0.1.x rule (any non-empty string)
