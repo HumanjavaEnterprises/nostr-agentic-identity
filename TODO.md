@@ -1,11 +1,9 @@
 # TODO — nostr-agentic-identity
 
-## Before first npm publish
+## Before publishing 0.3.0
 
-- [ ] Confirm the npm package name `nostr-agentic-identity` is available / reserved.
-- [ ] Verify the `HumanjavaEnterprises/nostr-agentic-identity` GitHub repo, CI badge slug (`ci.yml`),
-      and `FUNDING.yml` handles are correct.
-- [ ] Decide whether to commit generated `docs/` (as the seedphrase peer does) or leave to CI.
+- [ ] Merge `owner-binding` to `main`, then publish 0.3.0 to npm (built and QA'd locally, unpublished).
+- [ ] Round-trip an owner-bound event through a relay that requires NIP-42 AUTH (not yet tested).
 
 ## Later
 

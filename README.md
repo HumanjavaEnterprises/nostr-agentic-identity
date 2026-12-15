@@ -188,7 +188,8 @@ const { canActOutward } = require('nostr-agentic-identity');
 
 ### `<script>` tag
 A minified IIFE bundle is published for CDNs (`unpkg` / `jsdelivr`) and exposes the global
-`NostrAgenticIdentity`:
+`NostrAgenticIdentity`. It is a classic script, not an ES module: load it with a plain `<script>` tag
+(the `./browser` subpath works the same way). Bundlers should import the package itself.
 
 ```html
 <script src="https://unpkg.com/nostr-agentic-identity"></script>
