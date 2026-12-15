@@ -24,10 +24,10 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "26"                 # trusted publishing needs node >= 22.14.0
+          node-version: "24"                 # trusted publishing needs node >= 22.14.0
           registry-url: 'https://registry.npmjs.org'
 
-      # Node 26 ships npm 11.x; trusted publishing needs >= 11.5.1. Pin forward.
+      # Node 24 may ship an npm older than 11.5.1, which trusted publishing needs. Pin forward.
       - name: Upgrade npm
         run: |
           npm install -g npm@latest

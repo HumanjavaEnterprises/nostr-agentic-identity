@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.3.0] - 2026-12-15
 
+- Minimum Node.js is now 24.24.0 (Node security release 2026-12-07); CI tests Node 24 and 26.
+
 Optional owner binding (SPEC §7). No breaking changes: `canActOutward`, `isConformant` and
 `describeStandard` behave exactly as in 0.2.0.
 
