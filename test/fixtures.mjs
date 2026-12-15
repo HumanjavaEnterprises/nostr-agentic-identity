@@ -206,3 +206,72 @@ export const invalidFixtures = [
 
 /** Every fixture, valid + invalid, in one list. */
 export const allFixtures = [...validFixtures, ...invalidFixtures];
+
+/**
+ * Owner-binding vectors (SPEC §7). `nipOa` is copied verbatim from the public NIP-OA test vector
+ * and signed event example; `ownVectors` are this library's deterministic outputs (zero auxRand).
+ */
+export const binding = {
+  secrets: {
+    owner: '0000000000000000000000000000000000000000000000000000000000000001',
+    agent: '0000000000000000000000000000000000000000000000000000000000000002',
+    other: '0000000000000000000000000000000000000000000000000000000000000003',
+  },
+  nipOa: {
+    ownerPubkey: '79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798',
+    agentPubkey: 'c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5',
+    conditions: 'kind=1&created_at<1713957000',
+    preimage:
+      'nostr:agent-auth:c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5:kind=1&created_at<1713957000',
+    messageHex: '08cdecd55af4c28d3801fd69615dcf5cc04fab3bc134b38a840bf157197069a6',
+    authSig:
+      '8b7df2575caf0a108374f8471722b233c53f9ff827a8b0f91861966c3b9dd5cb2e189eae9f49d72187674c2f5bd244145e10ff86c9f257ffe65a1ee5f108b369',
+    event: {
+      id: 'd892a65e7677e0554ebb70ee16deeb6a0727dba46450fb4bc001291d7bff971b',
+      pubkey: 'c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5',
+      created_at: 1713956400,
+      kind: 1,
+      tags: [
+        [
+          'auth',
+          '79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798',
+          'kind=1&created_at<1713957000',
+          '8b7df2575caf0a108374f8471722b233c53f9ff827a8b0f91861966c3b9dd5cb2e189eae9f49d72187674c2f5bd244145e10ff86c9f257ffe65a1ee5f108b369',
+        ],
+      ],
+      content: 'owner-attested agent event',
+      sig: '7fd38992b70b5e9e113644e51b4c8ee2227f3bdd402b1855f8786c0600394ab3ec2621742a7bad0b0000b93d4d1ae6e39525f286a3c1029f43f46c3359a6c76f',
+    },
+  },
+  ownVectors: {
+    /** createAuthTag(owner, agent, nipOa.conditions, { auxRand: 32 zero bytes }) signature. */
+    authSigZeroAux:
+      '4fd007535ff75b35b6fa4696d4b1e04144d512b9ff74baca09dd9a1cac4c759d63d9c3645e1b8d86ab9198d21813d1f405d17327f0c99970df4bb9cded69fd76',
+    /** certId(owner, agent, nipOa.conditions). */
+    certId: '7a89199599d75a29c58bf4786e86ef8ad759133007200b48dd4c65e1462cb1a7',
+  },
+  conditions: {
+    valid: ['', 'kind=1', 'kind=0', 'kind=65535', 'created_at<4294967295', 'created_at>0', 'kind=1&created_at<1713957000', 'created_at>5&kind=1&kind=2'],
+    invalid: [
+      'kind=1&',
+      '&kind=1',
+      'kind=1&&kind=2',
+      'kind=01',
+      ' kind=1',
+      'kind=1 ',
+      'KIND=1',
+      'kind=65536',
+      'created_at<4294967296',
+      'created_at<=5',
+      'foo=1',
+      '&',
+      'kind=',
+      'kind=-1',
+      'kind=+1',
+      'kind=١',
+      'kind=１',
+      'kind=1e3',
+      'kind=99999999999',
+    ],
+  },
+};
