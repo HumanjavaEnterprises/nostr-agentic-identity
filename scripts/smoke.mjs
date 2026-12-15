@@ -28,7 +28,7 @@ const cjs = require(cjsPath);
 // The ESM artifact, loaded exactly as an `import` consumer would.
 const esm = await import(pathToFileURL(esmPath).href);
 
-const { allFixtures } = await import(
+const { allFixtures, binding } = await import(
   pathToFileURL(resolve(root, 'test/fixtures.mjs')).href
 );
 
@@ -83,6 +83,23 @@ for (const target of targets) {
       check(target.label, `${fx.name}: no issues`, conformance.issues.length, 0);
     }
   }
+}
+
+// Owner binding (SPEC §7): the NIP-OA vector and the three main checkBinding outcomes.
+for (const [label, lib] of [
+  ['cjs', cjs],
+  ['esm', esm],
+]) {
+  const ev = structuredClone(binding.nipOa.event);
+  const v = lib.verifyAuthTag(ev);
+  check(label, 'binding: NIP-OA vector verifies', v.ok && v.certId === binding.ownVectors.certId, true);
+  check(label, 'binding: authMessage', Buffer.from(lib.authMessage(binding.nipOa.agentPubkey, binding.nipOa.conditions)).toString('hex'), binding.nipOa.messageHex);
+  check(label, 'binding: valid', lib.checkBinding(ev), 'valid');
+  const tag = lib.createAuthTag(binding.secrets.owner, binding.nipOa.agentPubkey, 'created_at<1', { auxRand: new Uint8Array(32) });
+  const acc = lib.createAcceptance(binding.secrets.agent, tag, 5, { auxRand: new Uint8Array(32) });
+  check(label, 'binding: expired', lib.checkBinding(acc), 'expired');
+  const rev = lib.createRevocation(binding.secrets.owner, binding.nipOa.agentPubkey, '*', { createdAt: 1 });
+  check(label, 'binding: revoked', lib.checkBinding(ev, { revocations: [rev] }), 'revoked');
 }
 
 console.log(`Checks: ${passed} passed, ${failed} failed  (over ${allFixtures.length} fixtures × ${targets.length} targets)`);
