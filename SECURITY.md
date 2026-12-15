@@ -1,13 +1,29 @@
 # Security Policy
 
-## Supported Versions
+## Reporting a vulnerability
 
-We release patches for security vulnerabilities. Which versions are eligible for receiving such patches depends on the CVSS v3.0 Rating:
+Please report security problems privately. Do not open a public issue.
 
-| CVSS v3.0 | Supported Versions                        |
-| --------- | ---------------------------------------- |
-| 9.0-10.0  | Releases within the last 6 months        |
-| 4.0-8.9   | Most recent release                      |
+Use GitHub's private reporting: https://github.com/HumanjavaEnterprises/nostr-agentic-identity/security/advisories/new
+
+Please include what is affected, how to reproduce it, and the version you used.
+
+## What to expect
+
+- We acknowledge reports within **3 business days**.
+- We give an initial assessment within **7 business days**.
+- We agree a disclosure timeline with you before anything is made public, and credit you
+  if you wish once a fix is released.
+
+## Supported versions
+
+Security fixes go into the latest published version on npm. Please update before
+reporting.
+
+| Version | Supported |
+|---|---|
+| 0.3.x | Yes |
+| Older | No, please update |
 
 ## A note on this package's threat model
 
@@ -49,19 +65,3 @@ this posture. See SPEC §6 and the reference `nostr-*` auth family.
 - **Pin the approver.** `verifyApproval` checks a signature by the approver key the caller names. Never
   take that key from the event or approval being checked.
 - **Provisional kinds.** Kinds 4171, 4172 and 4173 are for private use and may change before 1.0.
-
-## Reporting a Vulnerability
-
-Please report security vulnerabilities through GitHub's Security Advisory feature at [https://github.com/humanjavaenterprises/nostr-agentic-identity/security/advisories/new](https://github.com/humanjavaenterprises/nostr-agentic-identity/security/advisories/new).
-
-The team will acknowledge your report within 48 hours, and will send a more detailed response within 72 hours indicating the next steps in handling your report.
-
-After the initial reply to your report, the security team will endeavor to keep you informed of the progress towards a fix and full announcement, and may ask for additional information or guidance.
-
-## Disclosure Policy
-
-When the security team receives a security bug report, they will assign it to a primary handler. This person will coordinate the fix and release process.
-
-## Comments on this Policy
-
-If you have suggestions on how this process could be improved please submit a pull request.
