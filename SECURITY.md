@@ -16,7 +16,8 @@ We release patches for security vulnerabilities. Which versions are eligible for
 object you feed them: the capability-bearing fields (`tier`, `custody`, `verified`, `funded`) MUST be
 non-forgeable at the trust boundary where you enforce the gate. Re-load the identity from your store of
 record and evaluate it there — never gate an outward action on a caller-supplied or freshly-deserialized
-identity object (see SPEC §5). This package has zero runtime dependencies.
+identity object (see SPEC §5). The only runtime dependencies are `@noble/curves` and `@noble/hashes`,
+pinned to exact versions and used only by the owner binding (SPEC §7).
 
 ## Auth posture the standard mandates (SPEC §6)
 
@@ -29,6 +30,25 @@ revocation (and any change to the `verified`/`funded`/`custody` fields the gate 
 immediately. This package does not implement auth — §6 is out of scope for the thin conformance primitive —
 but any system that composes it into a login or session flow is only conformant, and only safe, if it holds
 this posture. See SPEC §6 and the reference `nostr-*` auth family.
+
+## Owner binding: what it proves and what it does not (SPEC §7)
+
+- **Backdating.** `created_at` is chosen by the signer. A NIP-OA `created_at<` bound limits the event's
+  declared time, not wall-clock time, so an agent key can backdate an event into an expired window.
+  Callers that need freshness must enforce it themselves (for example, by receipt time at their own relay).
+- **Revocation proves withdrawal, not order.** A revocation shows the owner withdrew a certificate. With no
+  trusted timestamp it cannot show which events were signed before the withdrawal, because both sides
+  control their own `created_at`.
+- **So revoked means revoked for every event, past ones included.** This is the fail-closed choice. An
+  owner who wants earlier events to stay valid should, before revoking, issue a new certificate with a
+  `created_at<` bound covering the history the owner accepts, and accept the backdating limit above.
+- **Timestamp anchoring is a possible future option.** Anchoring certificates and revocations with
+  OpenTimestamps (NIP-03) could give an ordering that neither key controls. It is not implemented.
+- **The revocation set is the caller's job.** The library does no I/O. A revocation that the caller did not
+  fetch cannot be applied, so `checkBinding` is only as current as the set it is given.
+- **Pin the approver.** `verifyApproval` checks a signature by the approver key the caller names. Never
+  take that key from the event or approval being checked.
+- **Provisional kinds.** Kinds 4171, 4172 and 4173 are for private use and may change before 1.0.
 
 ## Reporting a Vulnerability
 

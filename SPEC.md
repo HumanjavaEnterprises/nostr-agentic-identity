@@ -5,8 +5,8 @@ is, and the elements a conforming implementation solves for. Light by design. Th
 the builder keeps discretion over **how** (which relay, storage, login, wallet). Reference implementations
 live *under* this standard, never baked into it.
 
-> Status: **DRAFT 0.1** · License: MIT · Prior art it composes: `nostr-nsec-seedphrase`,
-> `nostr-crypto-utils`, NIP-01/05/06/19/47.
+> Status: **DRAFT 0.2** · License: MIT · Prior art it composes: `nostr-nsec-seedphrase`,
+> `nostr-crypto-utils`, NIP-01/05/06/19/47, NIP-OA (§7).
 
 ## Why
 
@@ -90,6 +90,98 @@ identity **per request** so revocation is instant. *Which* methods a builder wir
 that it is passwordless and enumeration-safe is the standard. *(Ref: `nostr-auth-middleware`,
 `nostr-dm-magiclink-utils`, `nostr-biometric-auth-utils`.)*
 
+### 7. Owner binding (optional)
+
+An agent key MAY carry proof that an owner key authorized it. This section is optional: an identity that
+never uses it still conforms, and nothing here changes §5. Keys are 64-character lowercase hex (BIP-340
+x-only); signatures are 128-character lowercase hex BIP-340 Schnorr signatures.
+
+#### 7.1 Certificate (NIP-OA compatible)
+
+The certificate is the `auth` tag of NIP-OA, used unchanged, inside the agent's own events:
+
+```json
+["auth", "<owner-pubkey-hex>", "<conditions>", "<sig-hex>"]
+```
+
+- The owner signs `SHA256("nostr:agent-auth:" || agent_pubkey_hex || ":" || conditions)` (UTF-8 bytes).
+- `conditions` is `""` or `&`-joined clauses, each one of `kind=<n>` (0 to 65535), `created_at<<t>` or
+  `created_at><t>` (0 to 4294967295). Decimals are canonical (no leading zeros except `0`). No whitespace,
+  no empty clause, no leading, trailing or doubled `&`, names case-sensitive.
+- The string is signed and verified **verbatim**: never reordered, deduplicated or normalized.
+- An event with more than one `auth` tag has no valid certificate. A tag that is not exactly four strings
+  is malformed. The owner key MUST differ from the agent key (`event.pubkey`).
+- The event itself MUST be valid (NIP-01 `id` and `sig`) before its tag counts.
+- The event remains authored by the agent. The tag is evidence of authorization, never an identity
+  override.
+
+The clauses constrain the event's self-declared `created_at`, which the agent controls (see SECURITY.md).
+
+#### 7.2 Certificate id
+
+`certId = hex(SHA256("nostr:agent-auth-cert:" || owner || ":" || agent || ":" || conditions))`. It names
+one certificate (owner, agent, exact conditions) so a revocation or acceptance can point at it.
+
+#### 7.3 Agent acceptance (optional, provisional kind 4171)
+
+The agent countersigns a certificate, so the binding is signed by both keys. A regular event by the agent:
+
+```json
+{ "kind": 4171, "pubkey": "<agent>", "content": "",
+  "tags": [["p", "<owner>"], ["auth", "<owner>", "<conditions>", "<sig>"], ["cert", "<certId>"]] }
+```
+
+It is valid when the event is valid, carries exactly one `auth` tag that verifies for `pubkey`, and its
+single `p` and `cert` tags equal the owner and the certId. NIP-OA consumers that ignore kind 4171 are
+unaffected.
+
+#### 7.4 Revocation (provisional kind 4172)
+
+NIP-OA has no revocation. The owner publishes a regular event:
+
+```json
+{ "kind": 4172, "pubkey": "<owner>", "content": "",
+  "tags": [["p", "<agent>"], ["cert", "<certId>" | "*"], ["reason", "<text>"]] }
+```
+
+- `cert` names one certificate, or `*` for every certificate this owner issued to this agent.
+- `reason` is optional and informational.
+- It counts only when the event is valid, `pubkey` equals the certificate's owner, and it has exactly one
+  `p` tag (the agent) and exactly one `cert` tag. Anything else is ignored.
+- Revocation is final. A NIP-09 deletion of a revocation has no effect. To authorize the agent again, the
+  owner issues a new certificate with different conditions (a new certId).
+
+#### 7.5 Result
+
+Given an agent event and the revocations the caller has collected, the result is exactly one of, checked
+in this order:
+
+| Result | When |
+|---|---|
+| `invalid` | no valid certificate per §7.1 (includes an invalid event) |
+| `revoked` | a matching revocation (§7.4) is present |
+| `expired` | a `created_at<` clause fails |
+| `conditions-not-met` | a `kind=` or `created_at>` clause fails |
+| `valid` | all of the above pass |
+
+Only `valid` means the owner binding holds. Evaluation never reads the verifier's clock and never throws.
+
+#### 7.6 Per-action approval (optional, provisional kind 4173)
+
+A second key (for example the owner's approver on a phone) can approve one specific agent event. The
+approver signs `SHA256("nostr:agent-approve:" || event_id)`. The detached form is
+`{ "approver": "<pubkey>", "event_id": "<id>", "sig": "<sig>" }`; for relays it can be wrapped in a regular
+event by the approver with tags `["e", "<id>"]`, `["p", "<agent>"]`, `["sig", "<sig>"]`. A verifier MUST pin
+the approver key it expects; the approver must differ from the event author.
+
+#### 7.7 Composition with §5
+
+The binding does not change the gate. A platform that wants both composes them:
+`canActOutward(id) && checkBinding(event, { revocations }) === 'valid'`.
+
+Kinds 4171, 4172 and 4173 are **provisional**: regular kinds chosen for private use, not registered and not
+proposed as a NIP. They may change before 1.0.
+
 ## What this standard is NOT
 
 - **Not a heavy dependency.** The elements are solved, but *how* you store, relay, sign, send, and pay is
@@ -113,8 +205,9 @@ predicate, non-forgeably; (6) auth is passwordless + enumeration-safe + per-requ
 
 ### Conformance package (this repo)
 
-The npm package `nostr-agentic-identity` ships the **thin, dependency-light primitive** for the structural
-half of conformance — the types, the §5 gate predicate, and a structural checker. It does **not** mint
+The npm package `nostr-agentic-identity` ships the **thin, minimal-dependency primitive** (two pinned, audited
+`@noble` packages) for the structural half of conformance — the types, the §5 gate predicate, a
+structural checker, and the optional §7 owner binding. It does **not** mint
 keys, talk to relays, render vhaikus, or log anyone in — those are heavier implementations that live
 *under* this standard. The package surface is:
 
@@ -126,6 +219,10 @@ keys, talk to relays, render vhaikus, or log anyone in — those are heavier imp
 | `canActOutward(id)` | §5 | the gate — strict `===` over own properties, byte-identical to §5; never throws, fails closed (`false`) |
 | `isConformant(id, options?)` | §1–§5 | pure structural checker → `{ ok, issues[] }`; reads own properties only; never throws. §1: `npub` must be a lowercase bech32 `npub` with a valid checksum and a 32-byte payload. `options.looseNpub === true` falls back to the 0.1.x rule (any non-empty string) |
 | `describeStandard()` | this doc | the six-element list, as data |
+| `createAuthTag`, `verifyAuthTag`, `parseConditions`, `serializeConditions`, `authMessage`, `certId` | §7.1–7.2 | NIP-OA certificate |
+| `createAcceptance`, `verifyAcceptance` | §7.3 | agent countersignature |
+| `createRevocation`, `checkBinding`, `BINDING_RESULTS`, `BINDING_KINDS` | §7.4–7.5 | revocation and the typed result; `checkBinding` never throws, fails closed |
+| `createApproval`, `approvalEvent`, `approvalMessage`, `verifyApproval` | §7.6 | per-action approval |
 
 The runtime behaviors of §1 (minting), §4 (rendering), and §6 (auth) are **out of scope** for this package
 by design — it is the lightest possible peer, a checker not a composer.

@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
+Optional owner binding (SPEC §7). No breaking changes: `canActOutward`, `isConformant` and
+`describeStandard` behave exactly as in 0.2.0.
+
+### Added
+- **NIP-OA owner certificate**: `createAuthTag`, `verifyAuthTag`, `parseConditions`,
+  `serializeConditions`, `authMessage` and `certId`. Verified against the published NIP-OA test vector
+  and signed event example.
+- **Agent acceptance** (agent countersignature, provisional kind 4171): `createAcceptance`,
+  `verifyAcceptance`.
+- **Revocation** (owner-signed, provisional kind 4172) and `checkBinding(event, { revocations })`, which
+  returns `valid | revoked | expired | invalid | conditions-not-met`, fails closed, never throws and never
+  reads the clock. `BINDING_RESULTS` and `BINDING_KINDS` are frozen.
+- **Per-action approval** (provisional kind 4173 or detached): `createApproval`, `approvalEvent`,
+  `approvalMessage`, `verifyApproval`.
+- SPEC §7, a SECURITY.md section on backdating and revocation, and binding checks in the smoke test.
+- Package checks (`npm run check:pkg`: publint, attw, `npm pack --dry-run`), run by `prepublishOnly`.
+
+### Changed
+- Runtime dependencies: `@noble/curves` and `@noble/hashes`, pinned to `2.5.0`. The package was previously
+  dependency-free.
+- Packaging matches the sibling `nostr-*` libraries: nested `import`/`require` exports with CJS type
+  declarations, a `./browser` subpath, `main` pointing at the CJS build, no source maps in the tarball,
+  `SECURITY.md` shipped. The top-level `browser` field is removed; the `browser` export condition stays.
+- `postversion` no longer pushes to git.
+
 ## [0.2.0] - 2026-11-10
 
 Fixes from the 2026-11-10 package review. Minor bump because of the Breaking item below.

@@ -20,7 +20,7 @@ types, the act-outward **gate predicate**, and a pure structural **conformance c
 reference implementations (vhaiku rendering, the identity composer, auth) live *under* the standard and are
 referenced, not bundled.
 
-> Status: **DRAFT 0.1** · The standard says **what**; the builder keeps discretion over **how** (which
+> Status: **DRAFT 0.2** · The standard says **what**; the builder keeps discretion over **how** (which
 > relay, storage, login, wallet). Read **[SPEC.md](SPEC.md)** first — the code here is a thin expression of it.
 
 ## Core Features
@@ -36,8 +36,11 @@ referenced, not bundled.
   owned ⇒ NIP-05; computed ⇒ no NIP-05, platform custody; owned ⇒ self-custody; etc.). Pure, no I/O.
 - 🔒 **Fails closed** — neither function throws on bad input: `canActOutward(null)` is `false`, and
   `isConformant(null)` is `{ ok: false, issues: [...] }`.
-- 🪶 **Zero runtime dependencies** — types + one predicate + a checker. The lightest peer in the `nostr-*`
-  family. ESM + CommonJS + `.d.ts`; runs in browsers and Cloudflare Workers.
+- 🤝 **Owner binding (optional)** — a NIP-OA compatible owner certificate, an agent countersignature,
+  an owner-signed revocation the NIP lacks, and a per-action approval. `checkBinding(event)` returns
+  `valid | revoked | expired | invalid | conditions-not-met` and fails closed.
+- 🪶 **Two pinned, audited runtime deps** (`@noble/curves`, `@noble/hashes`) — used only by the owner
+  binding. ESM + CommonJS + `.d.ts`; runs in browsers and Cloudflare Workers.
 
 ## The Standard (six elements)
 
@@ -65,6 +68,7 @@ The full standard is **[SPEC.md](SPEC.md)**. In brief, a conforming agentic iden
 | 06 | 🟡 | seed-phrase key derivation (owned mint, via `nostr-nsec-seedphrase`) |
 | 19 | 🟢 | `npub` / `nsec` bech32 encoding (§1) |
 | 47 | 🟡 | wallet connect for the `funded` signal (§5, reference impls) |
+| OA | 🟢 | owner certificate (`auth` tag), compatible as published (§7, optional) |
 
 ## Installation
 
@@ -125,6 +129,28 @@ result.issues;  // ['owned identity must bind a NIP-05 (profile.nip05) (SPEC §3
 The `npub` must be a lowercase bech32 `npub` (valid checksum, 32-byte key). A placeholder such as
 `'npub1...'` is reported as an issue. To keep the 0.1.x rule (any non-empty string), pass
 `isConformant(id, { looseNpub: true })`.
+
+### Owner binding (optional)
+
+```typescript
+import { createAuthTag, createRevocation, checkBinding, certId } from 'nostr-agentic-identity';
+
+// The owner authorizes the agent key for kind-1 events until a given time (NIP-OA `auth` tag).
+const auth = createAuthTag(ownerSecret, agentPubkey, 'kind=1&created_at<1800000000');
+// The agent puts `auth` in the tags of its own signed events.
+
+checkBinding(agentEvent); // 'valid'
+
+// Later the owner withdraws it. The caller collects revocations; the library does no I/O.
+const rev = createRevocation(ownerSecret, agentPubkey, certId(auth[1], agentPubkey, auth[2]), {
+  createdAt: Math.floor(Date.now() / 1000),
+});
+checkBinding(agentEvent, { revocations: [rev] }); // 'revoked'
+```
+
+Only `'valid'` means the binding holds. To combine with the gate:
+`canActOutward(id) && checkBinding(event, { revocations }) === 'valid'`. See [SPEC §7](SPEC.md) and the
+backdating notes in [SECURITY.md](SECURITY.md).
 
 ### Describe the standard
 
