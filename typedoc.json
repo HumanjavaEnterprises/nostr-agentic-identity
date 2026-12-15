@@ -18,8 +18,8 @@
     "*"
   ],
   "navigationLinks": {
-    "GitHub": "https://github.com/humanjavaenterprises/nostr-agentic-identity",
-    "Standard": "https://github.com/humanjavaenterprises/nostr-agentic-identity/blob/main/SPEC.md"
+    "GitHub": "https://github.com/HumanjavaEnterprises/nostr-agentic-identity",
+    "Standard": "https://github.com/HumanjavaEnterprises/nostr-agentic-identity/blob/main/SPEC.md"
   },
   "validation": {
     "invalidLink": true,

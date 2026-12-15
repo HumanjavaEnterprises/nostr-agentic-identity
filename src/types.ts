@@ -1,7 +1,7 @@
 /**
  * Core types for the agentic identity standard.
  *
- * These are the typed expression of SPEC §1–§4. See {@link https://github.com/humanjavaenterprises/nostr-agentic-identity/blob/main/SPEC.md | SPEC.md}
+ * These are the typed expression of SPEC §1–§4. See {@link https://github.com/HumanjavaEnterprises/nostr-agentic-identity/blob/main/SPEC.md | SPEC.md}
  * for the authoritative definition.
  *
  * @packageDocumentation

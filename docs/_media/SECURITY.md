@@ -32,7 +32,7 @@ this posture. See SPEC §6 and the reference `nostr-*` auth family.
 
 ## Reporting a Vulnerability
 
-Please report security vulnerabilities through GitHub's Security Advisory feature at [https://github.com/humanjavaenterprises/nostr-agentic-identity/security/advisories/new](https://github.com/humanjavaenterprises/nostr-agentic-identity/security/advisories/new).
+Please report security vulnerabilities through GitHub's Security Advisory feature at [https://github.com/HumanjavaEnterprises/nostr-agentic-identity/security/advisories/new](https://github.com/HumanjavaEnterprises/nostr-agentic-identity/security/advisories/new).
 
 The team will acknowledge your report within 48 hours, and will send a more detailed response within 72 hours indicating the next steps in handling your report.
 

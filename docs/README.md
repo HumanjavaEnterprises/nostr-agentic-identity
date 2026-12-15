@@ -8,9 +8,9 @@
 
 [![npm version](https://img.shields.io/npm/v/nostr-agentic-identity.svg)](https://www.npmjs.com/package/nostr-agentic-identity)
 [![npm downloads](https://img.shields.io/npm/dm/nostr-agentic-identity.svg)](https://www.npmjs.com/package/nostr-agentic-identity)
-[![License](https://img.shields.io/npm/l/nostr-agentic-identity.svg)](https://github.com/humanjavaenterprises/nostr-agentic-identity/blob/main/LICENSE)
+[![License](https://img.shields.io/npm/l/nostr-agentic-identity.svg)](https://github.com/HumanjavaEnterprises/nostr-agentic-identity/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
-[![Test Status](https://img.shields.io/github/actions/workflow/status/humanjavaenterprises/nostr-agentic-identity/ci.yml?branch=main&label=tests)](https://github.com/humanjavaenterprises/nostr-agentic-identity/actions)
+[![Test Status](https://img.shields.io/github/actions/workflow/status/HumanjavaEnterprises/nostr-agentic-identity/ci.yml?branch=main&label=tests)](https://github.com/HumanjavaEnterprises/nostr-agentic-identity/actions)
 [![Code Style](https://img.shields.io/badge/code_style-prettier-ff69b4.svg)](https://prettier.io/)
 
 </div>
